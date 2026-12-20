@@ -16,7 +16,7 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.middleware.sessions import SessionMiddleware
 
-from .database import create_indexes
+from .database import create_indexes, get_collection
 from .routers import auth, customers, dashboard, forecast, products, reports, sales, users
 from .utils import BASE_DIR, templates
 
@@ -44,6 +44,12 @@ app.include_router(users.router)
 @app.on_event("startup")
 def startup():
     try:
+        # First run on an empty database (for example a new MongoDB Atlas cluster):
+        # load the sample data so the app can be used and logged into straight away.
+        if get_collection("users").count_documents({}) == 0 and os.getenv("AUTO_SEED", "1") == "1":
+            import seed_data
+            print("Empty database found: loading sample data ...")
+            seed_data.main()
         create_indexes()
     except Exception as exc:  # MongoDB not running
         print("WARNING: could not connect to MongoDB ->", exc)

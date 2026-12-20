@@ -90,7 +90,9 @@ takes about a minute to wake it up.
    `mongodb+srv://USER:PASSWORD@cluster0.xxxxx.mongodb.net/` (put your password in place of `<password>`).
 
 ### 2. Load the sample data into Atlas (once, from this PC)
-Open PowerShell in the `Project_Code` folder (run `run.bat` once first so the `venv` folder exists), then:
+This step is optional: when the app starts with an empty database it loads the sample data by
+itself (set the environment variable `AUTO_SEED=0` to turn this off). To load it by hand instead,
+open PowerShell in the `Project_Code` folder (run `run.bat` once first so the `venv` folder exists), then:
 
 ```
 $env:MONGO_URL = "paste-your-connection-string-here"
