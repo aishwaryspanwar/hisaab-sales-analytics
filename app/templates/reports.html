@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Sales reports{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Sales reports</h1><p>{{ start }} to {{ end }} ({{ days }} days)</p></div>
+  <div class="actions"><a class="btn ghost" href="/reports/export?start={{ start }}&end={{ end }}">Download as CSV (Excel)</a></div>
+</div>
+<form class="filters" method="get">
+  <div><label for="start">From</label><input id="start" type="date" name="start" value="{{ start }}"></div>
+  <div><label for="end">To</label><input id="end" type="date" name="end" value="{{ end }}"></div>
+  <button class="btn ghost" type="submit">Show report</button>
+</form>
+
+{% if summary.bills == 0 %}
+  <section class="sheet"><p class="empty">No sales between these dates. Choose a wider date range.</p></section>
+{% else %}
+<section class="figures">
+  <div class="figure"><div class="label">Total sales</div><div class="value">₹{{ summary.revenue | inr(0) }}</div><div class="sub">₹{{ summary.per_day | inr(0) }} per day</div></div>
+  <div class="figure"><div class="label">Gross profit</div><div class="value">₹{{ summary.profit | inr(0) }}</div><div class="sub">{{ summary.margin | round(1) }}% margin</div></div>
+  <div class="figure"><div class="label">Bills</div><div class="value">{{ summary.bills | inr(0) }}</div><div class="sub">average ₹{{ (summary.revenue / summary.bills) | inr(0) }}</div></div>
+  <div class="figure"><div class="label">Items sold</div><div class="value">{{ summary['items'] | inr(0) }}</div><div class="sub">discounts given ₹{{ summary.discount | inr(0) }}</div></div>
+</section>
+
+<section class="sheet stack">
+  <h2>Sales {{ 'by month' if by_month else 'by day' }}</h2>
+  <p class="note">Bar height is the sales amount{{ '' if by_month else '; ranges longer than 45 days are shown by month' }}.</p>
+  <div class="chart" role="img" aria-label="Sales trend">
+    {% for t in trend %}<div class="col">{% if by_month or trend|length <= 20 %}<span class="bar-val">{{ (t.revenue/1000) | round(0) | int }}k</span>{% endif %}
+      <div class="bar" style="--v: {{ t.pct }}%" title="{{ t._id }}: ₹{{ t.revenue | inr(0) }}"></div></div>{% endfor %}
+  </div>
+  <div class="chart-labels">{% for t in trend %}<span>{{ t._id | month_label if by_month else t._id[8:] }}</span>{% endfor %}</div>
+</section>
+
+<div class="grid-even stack">
+  <section class="sheet"><h2>Sales by category</h2><p class="note">Share of total sales</p>
+    <div class="hbars">{% for c in by_category %}
+      <div class="hbar-row"><span class="hbar-name">{{ c._id }}</span>
+        <span class="hbar-track"><span class="hbar-fill" style="--v: {{ c.pct }}%; display:block"></span></span>
+        <span class="hbar-amt">₹{{ c.amount | inr(0) }} <span class="muted">{{ c.share }}%</span></span></div>{% endfor %}</div>
+  </section>
+  <section class="sheet"><h2>Busiest days of the week</h2>
+    <p class="note">Average sales per day.{% if busiest %} {{ busiest.name }} is the busiest, so keep more staff and stock ready.{% endif %}</p>
+    <div class="hbars">{% for w in weekdays %}
+      <div class="hbar-row"><span class="hbar-name">{{ w.name }}</span>
+        <span class="hbar-track"><span class="hbar-fill alt" style="--v: {{ w.pct }}%; display:block"></span></span>
+        <span class="hbar-amt">₹{{ w.avg | inr(0) }}</span></div>{% endfor %}</div>
+  </section>
+</div>
+
+<div class="grid-2 stack">
+  <section class="sheet table-wrap"><h2>Top 10 products</h2><p class="note">By sales amount</p>
+    <table><thead><tr><th>Product</th><th class="num">Qty</th><th class="num">Sales</th><th class="num">Profit</th></tr></thead><tbody>
+    {% for p in top_products %}<tr><td>{{ p._id }}</td><td class="num">{{ p.qty }}</td><td class="num money">{{ p.amount | inr(0) }}</td><td class="num money">{{ p.profit | inr(0) }}</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+  <section class="sheet"><h2>Slow movers</h2><p class="note">Fewest units sold. Think before reordering.</p>
+    <table><tbody>{% for p in slow_products %}<tr><td>{{ p._id }}</td><td class="num">{{ p.qty }} sold</td></tr>{% endfor %}</tbody></table>
+  </section>
+</div>
+
+<div class="grid-even">
+  <section class="sheet table-wrap"><h2>Top customers</h2>
+    {% if top_customers %}<table><thead><tr><th>Customer</th><th class="num">Bills</th><th class="num">Spent</th></tr></thead><tbody>
+    {% for c in top_customers %}<tr><td>{{ c._id }}</td><td class="num">{{ c.bills }}</td><td class="num money">{{ c.total | inr(0) }}</td></tr>{% endfor %}
+    </tbody></table>{% else %}<p class="empty">Only walk-in customers in this period.</p>{% endif %}
+  </section>
+  <section class="sheet table-wrap"><h2>How customers paid</h2>
+    <table><thead><tr><th>Mode</th><th class="num">Bills</th><th class="num">Amount</th><th class="num">Share</th></tr></thead><tbody>
+    {% for p in payments %}<tr><td>{{ p._id }}</td><td class="num">{{ p.bills }}</td><td class="num money">{{ p.total | inr(0) }}</td><td class="num">{{ p.share }}%</td></tr>{% endfor %}
+    </tbody></table>
+  </section>
+</div>
+{% endif %}
+{% endblock %}

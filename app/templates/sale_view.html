@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ sale.invoice_no }}{% endblock %}
+{% block content %}
+<div class="head no-print">
+  <div><h1>Bill {{ sale.invoice_no }}</h1><p>Use your browser's print option (Ctrl + P) to print or save as PDF.</p></div>
+  <div class="actions">
+    <a class="btn" href="/sales/new">Make another bill</a>
+    {% if user.role == 'admin' %}<form class="inline" method="post" action="/sales/{{ sale._id }}/delete"><button class="btn danger" type="submit">Cancel this bill</button></form>{% endif %}
+  </div>
+</div>
+<article class="invoice">
+  <div class="invoice-top">
+    <div><div class="shop">Sharma General Store</div><div class="muted">12, Main Market, Laxmi Nagar, Delhi 110092<br>GSTIN: 07ABCDE1234F1Z5 · Ph 98100 00000</div></div>
+    <div class="invoice-meta"><strong>{{ sale.invoice_no }}</strong>{{ sale.date | dmy }}<br>Paid by {{ sale.payment_mode }}</div>
+  </div>
+  <div class="bill-to"><span class="muted">Bill to</span><br><strong>{{ sale.customer_name }}</strong>
+    {% if customer %}<br>{{ customer.phone }}{% if customer.city %}, {{ customer.city }}{% endif %}{% endif %}</div>
+  <table>
+    <thead><tr><th>#</th><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for it in sale['items'] %}
+      <tr><td class="muted">{{ loop.index }}</td><td>{{ it.name }} <span class="code">{{ it.code }}</span></td><td class="num">{{ it.qty }} {{ it.unit }}</td>
+        <td class="num money">{{ it.price | inr }}</td><td class="num money">{{ it.amount | inr }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="totals">
+    <div><span>Subtotal</span><span>₹{{ sale.subtotal | inr }}</span></div>
+    {% if sale.discount %}<div><span>Discount</span><span>− ₹{{ sale.discount | inr }}</span></div>{% endif %}
+    <div class="grand"><span>Total</span><span>₹{{ sale.total | inr }}</span></div>
+  </div>
+  <p class="thanks">Thank you for shopping with us. Billed by {{ sale.created_by }}.</p>
+</article>
+{% endblock %}

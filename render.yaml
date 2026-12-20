@@ -1,0 +1,17 @@
+# Render Blueprint: tells Render how to run this project (free web service).
+services:
+  - type: web
+    name: hisaab-sales-analytics
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: MONGO_URL          # MongoDB Atlas connection string, typed in on Render
+        sync: false
+      - key: DB_NAME
+        value: sales_analytics_db
+      - key: SECRET_KEY         # random key for signing login cookies
+        generateValue: true

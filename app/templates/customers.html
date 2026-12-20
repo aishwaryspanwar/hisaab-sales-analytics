@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Customers{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Customers</h1><p>Regular customers whose bills are saved under their name.</p></div>
+  <div class="actions"><a class="btn" href="/customers/new">Add customer</a></div>
+</div>
+<form class="filters" method="get">
+  <div class="grow"><label for="q">Search by name, phone or city</label><input id="q" name="q" value="{{ q }}"></div>
+  <button class="btn ghost" type="submit">Search</button>
+  {% if q %}<a href="/customers">Clear</a>{% endif %}
+</form>
+<section class="sheet table-wrap">
+  {% if customers %}
+  <table>
+    <thead><tr><th>Name</th><th>Phone</th><th>City</th><th class="num">Bills</th><th class="num">Total spent</th><th>Last visit</th></tr></thead>
+    <tbody>
+    {% for c in customers %}{% set s = spend.get(c._id) %}
+      <tr><td><a href="/customers/{{ c._id }}">{{ c.name }}</a></td><td>{{ c.phone }}</td><td class="muted">{{ c.city }}</td>
+        <td class="num">{{ s.bills if s else 0 }}</td><td class="num money">{{ (s.total if s else 0) | inr }}</td>
+        <td class="muted">{{ s.last | dmy if s else 'Never' }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">{% if q %}No customer matches “{{ q }}”.{% else %}No customers yet. <a href="/customers/new">Add a customer</a>{% endif %}</p>{% endif %}
+</section>
+{% endblock %}

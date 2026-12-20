@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit customer' if customer._id else 'Add customer' }}{% endblock %}
+{% block content %}
+<div class="head"><div><h1>{{ 'Edit ' ~ customer.name if customer._id else 'Add a customer' }}</h1></div></div>
+<form class="sheet" method="post">
+  <div class="fields">
+    <div><label for="name">Full name</label><input id="name" name="name" value="{{ customer.name or '' }}" required></div>
+    <div><label for="phone">Mobile number <span class="hint">10 digits</span></label>
+      <input id="phone" name="phone" value="{{ customer.phone or '' }}" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" required></div>
+    <div><label for="email">Email <span class="hint">optional</span></label><input id="email" name="email" type="email" value="{{ customer.email or '' }}"></div>
+    <div><label for="city">City</label><input id="city" name="city" value="{{ customer.city or '' }}"></div>
+  </div>
+  <div class="form-foot"><button class="btn" type="submit">{{ 'Save changes' if customer._id else 'Add customer' }}</button>
+    <a class="btn ghost" href="{{ '/customers/' ~ customer._id if customer._id else '/customers' }}">Cancel</a></div>
+</form>
+{% endblock %}

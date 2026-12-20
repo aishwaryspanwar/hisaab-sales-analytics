@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Hisaab{% endblock %} · Hisaab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="binding">
+    <a class="brand" href="/">
+      <span class="brand-row"><img src="/static/logo-light.png" alt="" class="brand-logo"><span class="brand-name">Hisaab</span></span>
+      <span class="brand-sub">Sales analytics &amp; demand forecasting</span>
+    </a>
+    {% macro link(href, text) -%}
+      <a href="{{ href }}" class="{{ 'on' if (path == href or (href not in ('/', '/sales') and path.startswith(href)) or (href == '/sales' and path.startswith('/sales/') and path != '/sales/new')) }}">{{ text }}</a>
+    {%- endmacro %}
+    <nav class="nav" aria-label="Main">
+      {{ link('/', 'Dashboard') }}
+      {{ link('/sales/new', 'New bill') }}
+      {{ link('/sales', 'Bills') }}
+      <span class="nav-gap"></span>
+      {{ link('/products', 'Products & stock') }}
+      {{ link('/customers', 'Customers') }}
+      <span class="nav-gap"></span>
+      {{ link('/reports', 'Sales reports') }}
+      {{ link('/forecast', 'Demand forecast') }}
+      {% if user and user.role == 'admin' %}{{ link('/users', 'User accounts') }}{% endif %}
+    </nav>
+    {% if user %}
+    <div class="who">
+      <strong>{{ user.name }}</strong>
+      {{ 'Admin' if user.role == 'admin' else 'Staff' }} account<br>
+      <a href="/password">Change password</a><a href="/logout">Log out</a>
+    </div>
+    {% endif %}
+  </aside>
+  <main class="page">
+    {% if flash %}<div class="alert {{ flash.kind }}" role="status">{{ flash.message }}</div>{% endif %}
+    {% if errors %}
+      <div class="alert error" role="alert">
+        Fix the following and save again:
+        <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+</body>
+</html>

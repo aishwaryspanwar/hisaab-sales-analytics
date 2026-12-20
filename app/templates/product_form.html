@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit product' if product._id else 'Add product' }}{% endblock %}
+{% block content %}
+{% macro num(x) %}{{ '' if x is none or x < 0 else x }}{% endmacro %}
+<div class="head"><div>
+  <h1>{{ 'Edit ' ~ product.name if product._id else 'Add a product' }}</h1>
+  <p>Stock is reduced automatically every time a bill is made.</p>
+</div></div>
+<form class="sheet" method="post">
+  <div class="fields">
+    <div><label for="code">Product code <span class="hint">(e.g. GR-007)</span></label>
+      <input id="code" name="code" value="{{ product.code or '' }}" maxlength="12" required></div>
+    <div><label for="name">Product name</label>
+      <input id="name" name="name" value="{{ product.name or '' }}" required></div>
+    <div><label for="category">Category</label>
+      <select id="category" name="category" required><option value="">Choose…</option>
+        {% for c in categories %}<option {{ 'selected' if c == product.category }}>{{ c }}</option>{% endfor %}</select></div>
+    <div><label for="unit">Sold by</label>
+      <select id="unit" name="unit">{% for u in units %}<option {{ 'selected' if u == product.unit }}>{{ u }}</option>{% endfor %}</select></div>
+    <div><label for="cost">Cost price (₹) <span class="hint">what you pay the supplier</span></label>
+      <input id="cost" name="cost_price" type="number" step="0.01" min="0" value="{{ num(product.get('cost_price')) }}" required></div>
+    <div><label for="price">Selling price (₹)</label>
+      <input id="price" name="selling_price" type="number" step="0.01" min="0.01" value="{{ num(product.get('selling_price')) }}" required></div>
+    <div><label for="stock">Stock in hand</label>
+      <input id="stock" name="stock" type="number" min="0" step="1" value="{{ num(product.get('stock')) }}" required></div>
+    <div><label for="reorder">Reorder level <span class="hint">warn me when stock falls to</span></label>
+      <input id="reorder" name="reorder_level" type="number" min="0" step="1" value="{{ num(product.get('reorder_level')) }}" required></div>
+  </div>
+  <div class="form-foot"><button class="btn" type="submit">{{ 'Save changes' if product._id else 'Add product' }}</button><a class="btn ghost" href="/products">Cancel</a></div>
+</form>
+{% endblock %}

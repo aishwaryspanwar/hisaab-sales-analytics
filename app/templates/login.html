@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Log in · Hisaab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="/static/favicon.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="login-page">
+  <section class="login-cover">
+    <div>
+      <img src="/static/logo-light.png" alt="" class="cover-logo">
+      <div class="word">Hisaab</div>
+      <p class="tagline">Know what sold, what earned, and what to order before the shelf runs empty.</p>
+    </div>
+    <div class="foot">Small Business Sales Analytics and Demand Forecasting System</div>
+  </section>
+  <section class="login-form">
+    <form class="login-card" method="post" action="/login">
+      <img src="/static/logo.png" alt="Hisaab" class="form-logo">
+      <h1>Log in</h1>
+      <p>Use the account your shop admin gave you.</p>
+      {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" value="{{ username or '' }}" autocomplete="username" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit">Log in</button>
+      <div class="demo">Sample accounts after loading demo data:<br>admin / admin123 &nbsp;and&nbsp; staff / staff123</div>
+    </form>
+  </section>
+</div>
+</body>
+</html>

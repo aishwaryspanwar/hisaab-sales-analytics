@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Demand forecast{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Demand forecast</h1>
+    <p>Expected sales for {{ next_months[0] | month_label }}, worked out from the last 12 months of bills.</p></div>
+</div>
+
+<div class="callout">
+  <strong>{{ reorder_count }} product{{ '' if reorder_count == 1 else 's' }} to reorder.</strong>
+  The shop should sell about {{ forecast_units | inr(0) }} units worth ₹{{ forecast_value | inr(0) }} in {{ next_months[0] | month_label }}.
+  Suggested order = forecast + {{ safety }}% safety stock − stock in hand.
+</div>
+
+<form class="filters" method="get">
+  <div style="min-width:280px"><label for="method">Forecast method</label>
+    <select id="method" name="method">
+      <option value="auto" {{ 'selected' if method == 'auto' }}>Best method for each product (recommended)</option>
+      {% for k, v in methods.items() %}<option value="{{ k }}" {{ 'selected' if method == k }}>{{ v }}</option>{% endfor %}
+    </select></div>
+  <div><label for="only">Show</label>
+    <select id="only" name="only"><option value="">All products</option><option value="reorder" {{ 'selected' if only == 'reorder' }}>Only products to reorder</option></select></div>
+  <button class="btn ghost" type="submit">Update</button>
+</form>
+
+<section class="sheet table-wrap">
+  {% if rows %}
+  <table>
+    <thead><tr>
+      <th>Product</th><th>Last 12 months</th>
+      {% for k in last3 %}<th class="num">{{ k | month_label }}</th>{% endfor %}
+      <th>Trend</th><th class="num">Forecast {{ next_months[0] | month_label }}</th><th class="num">In stock</th><th class="num">Order</th>
+    </tr></thead>
+    <tbody>
+    {% for r in rows %}{% set peak = (r.history | max) or 1 %}
+      <tr>
+        <td style="min-width:190px"><a href="/forecast/{{ r.product._id }}">{{ r.product.name }}</a><div class="code">{{ short[r.method] }}</div></td>
+        <td><span class="spark" aria-hidden="true">{% for q in r.history %}<i style="--v: {{ (q / peak * 100) | round(0) }}%"></i>{% endfor %}</span></td>
+        {% for q in r.last3 %}<td class="num muted">{{ q }}</td>{% endfor %}
+        <td>{% if r.trend == 'rising' %}<span class="tag ok">Rising</span>{% elif r.trend == 'falling' %}<span class="tag low">Falling</span>{% elif r.trend == 'steady' %}<span class="tag plain">Steady</span>{% else %}<span class="tag plain">No sales</span>{% endif %}</td>
+        <td class="num"><span class="tag fc">{{ r.forecast[0] | qty(r.product.unit) }}</span></td>
+        <td class="num">{{ r.product.stock }}</td>
+        <td class="num">{% if r.reorder %}<strong>{{ r.reorder }}</strong>{% else %}<span class="muted">Enough</span>{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}<p class="empty">Every product has enough stock for next month.</p>{% endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}{{ customer.name }}{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>{{ customer.name }}</h1><p>{{ customer.phone }}{% if customer.email %} · {{ customer.email }}{% endif %}{% if customer.city %} · {{ customer.city }}{% endif %}</p></div>
+  <div class="actions">
+    <a class="btn ghost" href="/customers/{{ customer._id }}/edit">Edit</a>
+    {% if user.role == 'admin' %}<form class="inline" method="post" action="/customers/{{ customer._id }}/delete"><button class="btn danger" type="submit">Delete</button></form>{% endif %}
+  </div>
+</div>
+<section class="figures">
+  <div class="figure"><div class="label">Total spent</div><div class="value">₹{{ total | inr(0) }}</div></div>
+  <div class="figure"><div class="label">Bills</div><div class="value">{{ bills | length }}</div></div>
+  <div class="figure"><div class="label">Average bill</div><div class="value">₹{{ (total / (bills|length) if bills else 0) | inr(0) }}</div></div>
+  <div class="figure"><div class="label">Last visit</div><div class="value" style="font-size:var(--step-1)">{{ bills[0].date | dmy if bills else 'Never' }}</div></div>
+</section>
+<div class="grid-2">
+  <section class="sheet table-wrap"><h2>Bills</h2><p class="note">Newest first</p>
+    {% if bills %}<table><thead><tr><th>Bill</th><th>Date</th><th class="num">Items</th><th class="num">Amount</th></tr></thead><tbody>
+      {% for b in bills[:25] %}<tr><td><a href="/sales/{{ b._id }}">{{ b.invoice_no }}</a></td><td>{{ b.date | dmy }}</td><td class="num">{{ b['items'] | sum(attribute='qty') }}</td><td class="num money">{{ b.total | inr }}</td></tr>{% endfor %}
+    </tbody></table>{% if bills|length > 25 %}<p class="note">Showing the latest 25 of {{ bills|length }} bills.</p>{% endif %}
+    {% else %}<p class="empty">No bills yet.</p>{% endif %}
+  </section>
+  <section class="sheet"><h2>Buys most often</h2><p class="note">By quantity</p>
+    {% if favourites %}<table><tbody>{% for f in favourites %}<tr><td>{{ f._id }}</td><td class="num">{{ f.qty }}</td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="empty">Nothing yet.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}

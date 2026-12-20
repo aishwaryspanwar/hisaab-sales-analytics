@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Bills{% endblock %}
+{% block content %}
+<div class="head">
+  <div><h1>Bills</h1><p>{{ bills | length }} bills worth ₹{{ total | inr }} in the dates chosen.</p></div>
+  <div class="actions"><a class="btn" href="/sales/new">Make a new bill</a></div>
+</div>
+<form class="filters" method="get">
+  <div><label for="start">From</label><input id="start" type="date" name="start" value="{{ start }}"></div>
+  <div><label for="end">To</label><input id="end" type="date" name="end" value="{{ end }}"></div>
+  <button class="btn ghost" type="submit">Show bills</button>
+</form>
+<section class="sheet table-wrap">
+  {% if bills %}
+  <table>
+    <thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th class="num">Items</th><th>Paid by</th><th class="num">Amount</th></tr></thead>
+    <tbody>
+    {% for b in bills %}
+      <tr><td><a href="/sales/{{ b._id }}">{{ b.invoice_no }}</a></td><td>{{ b.date | dmy }}</td><td>{{ b.customer_name }}</td>
+        <td class="num">{{ b['items'] | sum(attribute='qty') }}</td><td><span class="tag plain">{{ b.payment_mode }}</span></td>
+        <td class="num money">{{ b.total | inr }}</td></tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr><td colspan="5">Total</td><td class="num money">{{ total | inr }}</td></tr></tfoot>
+  </table>
+  {% else %}<p class="empty">No bills between these dates. Pick other dates or <a href="/sales/new">make a new bill</a>.</p>{% endif %}
+</section>
+{% endblock %}

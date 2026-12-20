@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Forecast: {{ product.name }}{% endblock %}
+{% block content %}
+{% set m1, m2, m3 = last3[0], last3[1], last3[2] %}
+<div class="head">
+  <div><h1>{{ product.name }}</h1>
+    <p>{{ product.category }} · {{ product.code }} · {{ total | qty(product.unit) }} sold in the last 12 months (about {{ avg | round(0) | int }} a month)</p></div>
+  <div class="actions"><a class="btn ghost" href="/forecast">All products</a><a class="btn ghost" href="/products/{{ product._id }}/edit">Edit product</a></div>
+</div>
+
+<div class="callout">
+  <strong>Expect to sell about {{ results[best][0] | qty(product.unit) }} in {{ next_months[0] | month_label }}.</strong>
+  Sales are {{ trend }}. With {{ product.stock }} in stock and a {{ safety }}% safety buffer,
+  {% if reorder %}order <strong>{{ reorder | qty(product.unit) }}</strong> now.{% else %}there is enough stock, so no order is needed.{% endif %}
+</div>
+
+<section class="sheet stack">
+  <h2>Monthly units sold and forecast</h2>
+  <p class="note">Solid bars are real sales. Hatched bars are the forecast using the {{ methods[best] | lower }}.</p>
+  <div class="chart" role="img" aria-label="Monthly units sold with three months of forecast">
+    {% for b in bars %}<div class="col"><span class="bar-val">{{ b.qty | round(0) | int }}</span>
+      <div class="bar {{ 'forecast' if b.kind == 'forecast' }}" style="--v: {{ b.pct }}%" title="{{ b.key | month_label }}: {{ b.qty }}"></div></div>{% endfor %}
+  </div>
+  <div class="chart-labels">{% for b in bars %}<span class="{{ 'fc-label' if b.kind == 'forecast' }}">{{ (b.key | month_label)[:3] }}<br>{{ b.key[2:4] }}</span>{% endfor %}</div>
+  <div class="legend"><span><span class="key"></span>Actual sales</span><span><span class="key fc"></span>Forecast</span></div>
+</section>
+
+<section class="sheet stack">
+  <h2>How the forecast was worked out</h2>
+  <p class="note">Each method is tested on the past: every month is predicted from the months before it and compared with what really sold.
+    The method with the smallest average error (MAE) is used.</p>
+  <div class="working">
+    <div class="method {{ 'best' if best == 'sma' }}">
+      <h3>Simple moving average</h3>
+      {% if best == 'sma' %}<span class="tag fc">Used: smallest error</span>{% endif %}
+      <div class="calc">Average of the last 3 months<br>({{ m1 }} + {{ m2 }} + {{ m3 }}) ÷ 3</div>
+      <div class="result">{{ results.sma[0] | round(1) }}</div>
+      <div class="err">Average error in the past: {{ scores.sma | round(1) }} units</div>
+    </div>
+    <div class="method {{ 'best' if best == 'wma' }}">
+      <h3>Weighted moving average</h3>
+      {% if best == 'wma' %}<span class="tag fc">Used: smallest error</span>{% endif %}
+      <div class="calc">Latest month counts most (weights 1, 2, 3)<br>(1×{{ m1 }} + 2×{{ m2 }} + 3×{{ m3 }}) ÷ 6</div>
+      <div class="result">{{ results.wma[0] | round(1) }}</div>
+      <div class="err">Average error in the past: {{ scores.wma | round(1) }} units</div>
+    </div>
+    <div class="method {{ 'best' if best == 'trend' }}">
+      <h3>Linear trend (regression)</h3>
+      {% if best == 'trend' %}<span class="tag fc">Used: smallest error</span>{% endif %}
+      <div class="calc">Best straight line through 12 months<br>y = {{ a | round(2) }} {{ '+' if b >= 0 else '−' }} {{ b | abs | round(2) }} × month; month {{ n + 1 }} →</div>
+      <div class="result">{{ results.trend[0] | round(1) }}</div>
+      <div class="err">Average error in the past: {{ scores.trend | round(1) }} units</div>
+    </div>
+  </div>
+</section>
+
+<section class="sheet table-wrap">
+  <h2>Next 3 months by each method</h2>
+  <table>
+    <thead><tr><th>Method</th>{% for k in next_months %}<th class="num">{{ k | month_label }}</th>{% endfor %}<th class="num">Past error (MAE)</th></tr></thead>
+    <tbody>{% for k, name in methods.items() %}
+      <tr><td>{{ name }}{% if k == best %} <span class="tag fc">Used</span>{% endif %}</td>
+        {% for q in results[k] %}<td class="num">{{ q | round(1) }}</td>{% endfor %}<td class="num muted">{{ scores[k] | round(2) }}</td></tr>
+    {% endfor %}</tbody>
+  </table>
+  <h2 style="margin-top:1.5rem">Monthly history</h2>
+  <table>
+    <thead><tr>{% for k in keys %}<th class="num">{{ (k | month_label)[:3] }} {{ k[2:4] }}</th>{% endfor %}</tr></thead>
+    <tbody><tr>{% for q in history %}<td class="num">{{ q }}</td>{% endfor %}</tr></tbody>
+  </table>
+</section>
+{% endblock %}

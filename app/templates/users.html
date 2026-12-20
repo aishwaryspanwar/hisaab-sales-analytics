@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}User accounts{% endblock %}
+{% block content %}
+<div class="head"><div><h1>User accounts</h1><p>Admins can do everything. Staff can make bills and manage products and customers, but cannot delete records or manage accounts.</p></div></div>
+<section class="sheet table-wrap stack">
+  <table>
+    <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Reset password</th><th></th></tr></thead>
+    <tbody>
+    {% for p in people %}
+      <tr><td>{{ p.name }}</td><td>{{ p.username }}</td><td>{{ 'Admin' if p.role == 'admin' else 'Staff' }}</td>
+        <td>{% if p.get('active', True) %}<span class="tag ok">Active</span>{% else %}<span class="tag low">Turned off</span>{% endif %}</td>
+        <td><form class="inline" method="post" action="/users/{{ p._id }}/reset" style="display:flex; gap:.4rem">
+          <input type="password" name="password" minlength="6" placeholder="New password" aria-label="New password for {{ p.username }}" style="max-width:170px">
+          <button class="btn ghost small" type="submit">Reset</button></form></td>
+        <td class="num">{% if p._id != user.id %}<form class="inline" method="post" action="/users/{{ p._id }}/toggle">
+          <button class="btn {{ 'danger' if p.get('active', True) else 'ghost' }} small" type="submit">{{ 'Turn off' if p.get('active', True) else 'Turn on' }}</button></form>{% else %}<span class="muted">You</span>{% endif %}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<form class="sheet" method="post" action="/users/new">
+  <h2>Add an account</h2><p class="note">Give the username and password to the person privately.</p>
+  <div class="fields">
+    <div><label for="name">Full name</label><input id="name" name="name" value="{{ form.name if form else '' }}" required></div>
+    <div><label for="username">Username</label><input id="username" name="username" value="{{ form.username if form else '' }}" required></div>
+    <div><label for="pw">Password</label><input id="pw" type="password" name="password" minlength="6" required></div>
+    <div><label for="role">Role</label><select id="role" name="role"><option value="staff">Staff</option><option value="admin" {{ 'selected' if form and form.role == 'admin' }}>Admin</option></select></div>
+  </div>
+  <div class="form-foot"><button class="btn" type="submit">Add account</button></div>
+</form>
+{% endblock %}
